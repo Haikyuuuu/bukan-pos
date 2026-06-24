@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard POS</title>
+
+<style>
+/* ================= BASE ================= */
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Georgia', 'Times New Roman', serif;
+  background:#f7f1e6;
+  color:#3e362b;
+  font-size:14px;
+}
+
+@font-face {
+  font-family: 'sans-ui';
+}
+
+/* ================= HEADER ================= */
+header{
+  background:#f2e9da;
+  color:#b08d57;
+  padding:20px 32px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:100;
+  border-bottom:1px solid #e8dcc4;
+}
+
+header h3{
+  font-weight:400;
+  letter-spacing:2.5px;
+  font-size:16px;
+  text-transform:uppercase;
+  color:#3e362b;
+}
+
+.header-left{
+  display:flex;
+  gap:14px;
+  align-items:center;
+}
+
+.header-right{
+  display:flex;
+  gap:22px;
+  align-items:center;
+  font-size:12.5px;
+  letter-spacing:0.4px;
+}
+
+#clock{
+  opacity:0.55;
+  color:#9c8f78;
+}
+
+.logout-btn{
+  background:transparent;
+  border:1px solid #d4c4a0;
+  color:#b08d57;
+  padding:6px 16px;
+  border-radius:0;
+  cursor:pointer;
+  font-size:11px;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  font-family:'Segoe UI', Arial, sans-serif;
+  transition:0.25s;
+}
+
+.logout-btn:hover{
+  background:#b08d57;
+  border-color:#b08d57;
+  color:#fff9f0;
+}
+
+/* ================= LAYOUT ================= */
+.container{
+  display:flex;
+  min-height:calc(100vh - 76px);
+  position:relative;
+  background:#f2e9da;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  width:230px;
+  background:#f2e9da;
+  color:#8a7c63;
+  padding:28px 0;
+  transition:0.25s;
+  flex-shrink:0;
+  border-right:1px solid #ece2cc;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+.sidebar.hide{
+  width:0;
+  padding:0;
+  overflow:hidden;
+}
+
+.sidebar div{
+  padding:13px 28px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+  font-size:12px;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  border-left:2px solid transparent;
+  transition:0.2s;
+}
+
+.sidebar div:hover{
+  background:#e8dcc0;
+  color:#9c6b3f;
+}
+
+.sidebar div.active{
+  background:#e8dcc0;
+  border-left-color:#9c6b3f;
+  color:#9c6b3f;
+}
+
+/* overlay untuk mobile */
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:90;
+}
+
+.overlay.show{
+  display:block;
+}
+
+/* ================= CONTENT ================= */
+.content{
+  flex:1;
+  padding:36px 40px;
+  min-width:0;
+}
+
+/* ================= GRID ================= */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:1px;
+  margin-bottom:36px;
+  background:#ece2cc;
+  border:1px solid #ece2cc;
+}
+
+/* ================= CARD ================= */
+.card{
+  background:#ffffff;
+  padding:26px 24px;
+  border-radius:0;
+  border:none;
+  box-shadow:0 2px 10px rgba(176,141,87,0.08);
+  transition:0.25s;
+  border-top:2px solid #d9c9a3;
+}
+
+.card:hover{
+  background:#faf5ea;
+  border-top-color:#b08d57;
+}
+
+.card.warning{ border-top-color:#c19a55; }
+.card.danger{ border-top-color:#b06a5a; }
+.card.success{ border-top-color:#7a9b6e; }
+
+.card h2{
+  margin:0;
+  font-size:11px;
+  color:#a89a7d;
+  text-transform:uppercase;
+  letter-spacing:1.6px;
+  font-weight:400;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+.card p{
+  font-size:30px;
+  font-weight:400;
+  margin-top:14px;
+  color:#3e362b;
+  font-family:'Georgia', serif;
+}
+
+/* ================= RECENT ACTIVITY ================= */
+.panel{
+  background:#ffffff;
+  border-radius:0;
+  border:none;
+  border-top:2px solid #d9c9a3;
+  padding:26px 28px;
+  box-shadow:0 2px 10px rgba(176,141,87,0.08);
+}
+
+.panel h3{
+  margin-top:0;
+  margin-bottom:18px;
+  font-size:11px;
+  color:#a89a7d;
+  text-transform:uppercase;
+  letter-spacing:1.6px;
+  font-weight:400;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13.5px;
+}
+
+th, td{
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid #ece2cc;
+}
+
+th{
+  color:#a89a7d;
+  font-weight:400;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+td{
+  color:#4a4133;
+}
+
+tr:hover td{
+  color:#b08d57;
+}
+
+.empty-state{
+  text-align:center;
+  color:#a89a7d;
+  padding:34px;
+  font-size:13px;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width:768px){
+  .sidebar{
+    position:fixed;
+    top:56px;
+    left:0;
+    bottom:0;
+    z-index:95;
+    width:220px;
+    transform:translateX(-100%);
+  }
+  .sidebar:not(.hide){
+    transform:translateX(0);
+  }
+  .sidebar.hide{
+    width:220px;
+    padding:20px;
+    transform:translateX(-100%);
+  }
+  #clock{ display:none; }
+}
+
+/* ============ POLISH UPGRADE ============ */
+*{ scrollbar-width:thin; scrollbar-color:#d4c4a0 #f2e9da; }
+::-webkit-scrollbar{ width:9px; height:9px; }
+::-webkit-scrollbar-track{ background:#f2e9da; }
+::-webkit-scrollbar-thumb{ background:#d9c9a3; border-radius:6px; }
+::-webkit-scrollbar-thumb:hover{ background:#b08d57; }
+
+@keyframes fadeInUp{ from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+@keyframes pulseGlow{ 0%,100%{box-shadow:0 0 0 0 rgba(176,141,87,0.35);} 50%{box-shadow:0 0 0 5px rgba(176,141,87,0);} }
+
+.content{ animation:fadeInUp 0.45s ease; }
+.card, .panel, .stat-card, .table-wrap, .modal{ animation:fadeInUp 0.4s ease; }
+.card, .stat-card{ transition:transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+.card:hover, .stat-card:hover{ transform:translateY(-3px); box-shadow:0 10px 24px rgba(176,141,87,0.16); }
+.panel{ transition:box-shadow 0.22s ease; }
+.panel:hover{ box-shadow:0 10px 24px rgba(176,141,87,0.14); }
+button, .btn-add, .logout-btn, .icon-btn{ transition:all 0.18s ease; }
+button:active, .btn-add:active{ transform:scale(0.97); }
+.sidebar div{ position:relative; }
+.sidebar div.active{ animation:fadeIn 0.3s ease; }
+.sidebar div .menu-icon{ display:inline-block; width:18px; text-align:center; margin-right:8px; opacity:0.85; }
+tbody tr{ animation:fadeIn 0.3s ease; }
+.stock-badge.low{ animation:pulseGlow 2s infinite; }
+.modal{ animation:fadeInUp 0.25s ease; }
+header h3{ display:flex; align-items:center; gap:8px; }
+.logo-mark{ display:inline-block; width:22px;height:22px;border:1.5px solid #b08d57;border-radius:50%;font-size:11px;color:#b08d57;display:inline-flex;align-items:center;justify-content:center;font-family:'Georgia',serif; }
+::selection{ background:#e8dcc0; color:#3e362b; }
+
+</style>
+
+</head>
+
+<body>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="header-left">
+    <div onclick="toggleSidebar()" style="cursor:pointer;font-size:20px;color:#b08d57;">☰</div>
+    <h3 style="margin:0;"><span class="logo-mark">P</span>Dashboard</h3>
+  </div>
+
+  <div class="header-right">
+    <span id="clock"></span>
+    <span style="font-family:'Segoe UI', Arial, sans-serif;">User: <span id="user" style="color:#b08d57;"></span></span>
+    <span class="sync-indicator" onclick="Sync.manualSync(()=>toastSync())" title="Klik untuk sync sekarang" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <span class="sync-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9bc9e;transition:background 0.3s;"></span>
+      <span class="sync-label" style="font-size:10.5px;color:#9c8f78;">Sync belum disediakan</span>
+    </span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- ================= LAYOUT ================= -->
+<div class="container">
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar hide" id="sidebar">
+
+    <div onclick="go('index')" data-page="index"><span class="menu-icon">&#9670;</span>Dashboard</div>
+  <div onclick="go('products')" data-page="products"><span class="menu-icon">&#128230;</span>Products</div>
+  <div onclick="go('categories')" data-page="categories"><span class="menu-icon">&#9776;</span>Categories</div>
+  <div onclick="go('stock')" data-page="stock"><span class="menu-icon">&#9874;</span>Stock</div>
+  <div onclick="go('reports')" data-page="reports"><span class="menu-icon">&#128202;</span>Reports</div>
+  <div onclick="go('settings')" data-page="settings"><span class="menu-icon">&#9881;</span>Settings</div>
+
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <h2 style="margin:0 0 4px 0;font-size:19px;font-weight:400;color:#3e362b;letter-spacing:1px;font-family:'Georgia', serif;" id="greeting">Dashboard Overview</h2>
+  <p style="margin:0 0 28px 0;font-size:12px;color:#a89a7d;font-family:'Segoe UI',Arial,sans-serif;" id="greetingSub">Selamat kembali.</p>
+
+  <div class="dashboard-grid">
+
+    <div class="card">
+      <h2>Total Products</h2>
+      <p id="totalProducts">0</p>
+    </div>
+
+    <div class="card">
+      <h2>Total Stock</h2>
+      <p id="totalStock">0</p>
+    </div>
+
+    <div class="card warning">
+      <h2>Low Stock</h2>
+      <p id="lowStock">0</p>
+    </div>
+
+    <div class="card danger">
+      <h2>Out of Stock</h2>
+      <p id="outStock">0</p>
+    </div>
+
+    <div class="card success">
+      <h2>Jualan Hari Ini</h2>
+      <p id="todaySales">RM 0.00</p>
+    </div>
+
+    <div class="card success">
+      <h2>Jumlah Transaksi Hari Ini</h2>
+      <p id="todayTransactions">0</p>
+    </div>
+
+  </div>
+
+  <div class="panel-row" style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="panel">
+      <h3>Trend Jualan 7 Hari</h3>
+      <canvas id="salesChart" height="160" style="width:100%;max-height:170px;"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Produk Terlaris</h3>
+      <div id="topProducts"><div class="empty-state">Tiada data jualan.</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Transaksi Terkini</h3>
+    <div id="recentTransactions">
+      <div class="empty-state">Tiada transaksi lagi.</div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+
+/* LOGIN CHECK */
+if(localStorage.getItem("loggedIn") !== "true"){
+  window.location.href = "login.html";
+}
+else { Sync.syncOnLoad(); }
+
+/* SIDEBAR */
+function toggleSidebar(){
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+  sidebar.classList.toggle("hide");
+  overlay.classList.toggle("show", !sidebar.classList.contains("hide") && window.innerWidth <= 768);
+}
+
+function go(page){
+  location.href = page + ".html";
+}
+
+/* TANDAKAN MENU AKTIF */
+function setActiveMenu(){
+  const current = (location.pathname.split("/").pop() || "index.html").replace(".html","");
+  document.querySelectorAll(".sidebar div").forEach(item=>{
+    item.classList.toggle("active", item.dataset.page === current);
+  });
+}
+
+/* USER */
+function loadUser(){
+  document.getElementById("user").innerText =
+    localStorage.getItem("username") || "User";
+}
+
+/* LOGOUT */
+function logout(){
+  if(confirm("Adakah anda pasti mahu log keluar?")){
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+  }
+}
+
+/* JAM REAL-TIME */
+function updateClock(){
+  const now = new Date();
+  const options = { weekday:'short', day:'2-digit', month:'short', year:'numeric' };
+  const dateStr = now.toLocaleDateString('ms-MY', options);
+  const timeStr = now.toLocaleTimeString('ms-MY', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  document.getElementById("clock").innerText = `${dateStr}, ${timeStr}`;
+}
+
+/* DASHBOARD DATA - PRODUK & STOK */
+function loadDashboard(){
+  let products = [];
+  try{
+    products = JSON.parse(localStorage.getItem("products")) || [];
+  }catch(e){
+    console.error("Data produk rosak:", e);
+    products = [];
+  }
+
+  let totalStock = 0;
+  let lowStock = 0;
+  let outStock = 0;
+
+  products.forEach(p=>{
+    let stock = parseInt(p.stock) || 0;
+    totalStock += stock;
+
+    if(stock === 0){
+      outStock++;
+    } else if(stock < 5){
+      lowStock++;
+    }
+  });
+
+  document.getElementById("totalProducts").innerText = products.length;
+  document.getElementById("totalStock").innerText = totalStock;
+  document.getElementById("lowStock").innerText = lowStock;
+  document.getElementById("outStock").innerText = outStock;
+}
+
+/* DASHBOARD DATA - JUALAN & TRANSAKSI */
+function loadSalesData(){
+  let transactions = [];
+  try{
+    transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+  }catch(e){
+    console.error("Data transaksi rosak:", e);
+    transactions = [];
+  }
+
+  const today = new Date().toDateString();
+  const todayTx = transactions.filter(t => new Date(t.date).toDateString() === today);
+
+  const totalSales = todayTx.reduce((sum, t) => sum + (parseFloat(t.total) || 0), 0);
+
+  document.getElementById("todaySales").innerText = "RM " + totalSales.toFixed(2);
+  document.getElementById("todayTransactions").innerText = todayTx.length;
+
+  renderRecentTransactions(transactions);
+}
+
+/* PAPARKAN TRANSAKSI TERKINI */
+function renderRecentTransactions(transactions){
+  const container = document.getElementById("recentTransactions");
+
+  if(!transactions.length){
+    container.innerHTML = '<div class="empty-state">Tiada transaksi lagi.</div>';
+    return;
+  }
+
+  const recent = [...transactions]
+    .sort((a,b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 8);
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Tarikh</th>
+          <th>No. Resit</th>
+          <th>Jumlah Item</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  recent.forEach(t=>{
+    const dateStr = new Date(t.date).toLocaleString('ms-MY', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    html += `
+      <tr>
+        <td>${dateStr}</td>
+        <td>${t.receiptNo || '-'}</td>
+        <td>${t.itemCount || (t.items ? t.items.length : '-')}</td>
+        <td>RM ${(parseFloat(t.total) || 0).toFixed(2)}</td>
+      </tr>
+    `;
+  });
+
+  html += "</tbody></table>";
+  container.innerHTML = html;
+}
+
+/* GREETING DINAMIK */
+function loadGreeting(){
+  const h = new Date().getHours();
+  const name = localStorage.getItem("username") || "User";
+  let g = "Selamat Pagi";
+  if(h >= 12 && h < 15) g = "Selamat Tengah Hari";
+  else if(h >= 15 && h < 19) g = "Selamat Petang";
+  else if(h >= 19 || h < 5) g = "Selamat Malam";
+  document.getElementById("greeting").innerText = `${g}, ${name}`;
+  document.getElementById("greetingSub").innerText = "Ini ringkasan perniagaan anda hari ini.";
+}
+
+/* CHART JUALAN 7 HARI (canvas vanilla, tanpa library) */
+function loadSalesChart(){
+  let transactions = [];
+  try{ transactions = JSON.parse(localStorage.getItem("transactions")) || []; }catch(e){ transactions = []; }
+
+  const days = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+
+  const totals = days.map(d=>{
+    const key = d.toDateString();
+    return transactions
+      .filter(t => new Date(t.date).toDateString() === key)
+      .reduce((sum,t)=> sum + (parseFloat(t.total)||0), 0);
+  });
+
+  const canvas = document.getElementById("salesChart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 400, h = 160;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,w,h);
+
+  const max = Math.max(...totals, 1);
+  const padBottom = 26, padTop = 10, barGap = 14;
+  const barW = (w - barGap*(totals.length+1)) / totals.length;
+
+  totals.forEach((val, i)=>{
+    const barH = ((val / max) * (h - padBottom - padTop)) || 0;
+    const x = barGap + i*(barW+barGap);
+    const y = h - padBottom - barH;
+
+    const grad = ctx.createLinearGradient(0, y, 0, h - padBottom);
+    grad.addColorStop(0, "#b08d57");
+    grad.addColorStop(1, "#e3d6b8");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, barW, Math.max(barH,2));
+
+    ctx.fillStyle = "#a89a7d";
+    ctx.font = "10px Segoe UI, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(days[i].toLocaleDateString('ms-MY',{weekday:'short'}), x + barW/2, h - 8);
+  });
+}
+
+/* PRODUK TERLARIS (anggaran dari transaksi) */
+function loadTopProducts(){
+  let transactions = [];
+  try{ transactions = JSON.parse(localStorage.getItem("transactions")) || []; }catch(e){ transactions = []; }
+
+  const tally = {};
+  transactions.forEach(t=>{
+    (t.items || []).forEach(it=>{
+      const name = it.name || it.product || "Item";
+      const qty = parseInt(it.qty || it.quantity || 1) || 1;
+      tally[name] = (tally[name]||0) + qty;
+    });
+  });
+
+  const ranked = Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const container = document.getElementById("topProducts");
+
+  if(!ranked.length){
+    container.innerHTML = '<div class="empty-state">Tiada data jualan.</div>';
+    return;
+  }
+
+  const max = ranked[0][1];
+  container.innerHTML = ranked.map(([name, qty])=>`
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#4a4133;font-family:'Segoe UI',Arial,sans-serif;margin-bottom:4px;">
+        <span>${name}</span><span style="color:#b08d57;font-weight:600;">${qty}x</span>
+      </div>
+      <div style="background:#ece2cc;height:6px;border-radius:3px;overflow:hidden;">
+        <div style="background:#b08d57;height:100%;width:${(qty/max*100)}%;border-radius:3px;"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* INIT */
+window.onload = function(){
+  loadUser();
+  setActiveMenu();
+  loadGreeting();
+  loadDashboard();
+  loadSalesData();
+  loadSalesChart();
+  loadTopProducts();
+  updateClock();
+  setInterval(updateClock, 1000);
+};
+window.addEventListener("resize", ()=> loadSalesChart());
+
+window.addEventListener("resize", ()=>{
+  if(window.innerWidth > 768){
+    document.getElementById("overlay").classList.remove("show");
+  }
+});
+
+
+/* TOAST RINGKAS UNTUK SYNC (fallback jika halaman tiada fungsi toast sendiri) */
+function toastSync(msg){
+  msg = msg || "Sync selesai.";
+  if(typeof toast === "function"){ toast(msg); return; }
+  let el = document.getElementById("syncToastFallback");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "syncToastFallback";
+    el.style.cssText = "position:fixed;bottom:28px;right:28px;background:#3e362b;color:#f7f1e6;padding:12px 22px;font-family:'Segoe UI',Arial,sans-serif;font-size:13px;border-left:3px solid #7a9b6e;z-index:999;transition:opacity 0.3s;";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = "1";
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.opacity = "0"; }, 2400);
+}
+
+</script>
+
+</body>
+</html>
